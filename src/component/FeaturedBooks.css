@@ -1,0 +1,138 @@
+.featured-books {
+  padding: 80px 8%;
+  background: #f5efe3;
+  text-align: center;
+}
+
+.section-heading {
+  margin-bottom: 45px;
+}
+
+.section-heading p {
+  color: #b8862f;
+  font-size: 14px;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.section-heading h2 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  color: #1c1a2e;
+  margin-bottom: 12px;
+}
+
+.section-heading span {
+  color: #666;
+  font-size: 16px;
+}
+
+.book-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.book-card {
+  width: 270px;
+  min-height: 430px;
+  background: #fffaf0;
+  border-radius: 12px;
+  overflow: hidden;
+
+  box-shadow: 0 8px 25px rgba(30, 20, 50, 0.12);
+
+  transition: 0.3s;
+}
+
+.book-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(30, 20, 50, 0.2);
+}
+
+.book-image {
+  height: 210px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    135deg,
+    #1b1630,
+    #3a2358,
+    #0d1b2a
+  );
+
+  font-size: 75px;
+}
+
+.book-image span {
+  filter: drop-shadow(0 0 15px rgba(244, 201, 107, 0.6));
+}
+
+.book-info {
+  padding: 20px;
+}
+
+.rating {
+  color: #d4a84f;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.book-card h3 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  color: #1c1a2e;
+  margin-bottom: 8px;
+}
+
+.author {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.book-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.book-bottom h4 {
+  font-size: 18px;
+  color: #7b5520;
+}
+
+.add-cart-btn {
+  border: none;
+  border-radius: 6px;
+
+  padding: 10px 14px;
+
+  background: #1b1630;
+  color: #f4c96b;
+
+  font-family: Georgia, serif;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.add-cart-btn:hover {
+  background: #3a2358;
+  box-shadow: 0 0 15px rgba(212, 168, 79, 0.4);
+}
+
+@media (max-width: 768px) {
+  .featured-books {
+    padding: 60px 5%;
+  }
+
+  .section-heading h2 {
+    font-size: 30px;
+  }
+}
