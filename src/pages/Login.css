@@ -1,0 +1,452 @@
+/* =====================================
+   BOOKNEST - DARK MAGICAL LOGIN PAGE
+===================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* =====================================
+   DARK MAGICAL BACKGROUND
+===================================== */
+
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 10% 15%,
+      rgba(76, 35, 120, 0.45),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 85%,
+      rgba(20, 55, 110, 0.4),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 10%,
+      rgba(180, 130, 45, 0.12),
+      transparent 20%
+    ),
+    linear-gradient(
+      135deg,
+      #010207 0%,
+      #060a18 45%,
+      #11071d 100%
+    );
+
+  font-family: Georgia, serif;
+}
+
+/* =====================================
+   MAGICAL PURPLE GLOW
+===================================== */
+
+.login-page::before {
+  content: "";
+
+  position: absolute;
+
+  width: 450px;
+  height: 450px;
+
+  border-radius: 50%;
+
+  top: -180px;
+  left: -150px;
+
+  background: rgba(105, 45, 170, 0.3);
+
+  filter: blur(100px);
+
+  animation: floatGlow 7s ease-in-out infinite;
+}
+
+/* =====================================
+   MAGICAL BLUE GLOW
+===================================== */
+
+.login-page::after {
+  content: "";
+
+  position: absolute;
+
+  width: 500px;
+  height: 500px;
+
+  border-radius: 50%;
+
+  bottom: -220px;
+  right: -180px;
+
+  background: rgba(20, 75, 160, 0.28);
+
+  filter: blur(110px);
+
+  animation: floatGlow 8s ease-in-out infinite;
+}
+
+/* =====================================
+   GLOW ANIMATION
+===================================== */
+
+@keyframes floatGlow {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(30px, -25px);
+  }
+}
+
+/* =====================================
+   LOGIN CARD
+===================================== */
+
+.login-card {
+  width: 420px;
+  padding: 45px;
+
+  position: relative;
+  z-index: 2;
+
+  background: rgba(8, 10, 24, 0.95);
+
+  border: 1px solid rgba(244, 201, 107, 0.7);
+
+  border-radius: 22px;
+
+  text-align: center;
+
+  box-shadow:
+    0 0 30px rgba(244, 201, 107, 0.18),
+    0 0 90px rgba(90, 35, 150, 0.35);
+
+  backdrop-filter: blur(15px);
+}
+
+/* =====================================
+   TITLE
+===================================== */
+
+.login-card h1 {
+  color: #f4c96b;
+
+  font-size: 40px;
+
+  margin-bottom: 12px;
+
+  text-shadow:
+    0 0 12px rgba(244, 201, 107, 0.7),
+    0 0 30px rgba(244, 201, 107, 0.25);
+}
+
+/* =====================================
+   WELCOME TEXT
+===================================== */
+
+.welcome-text {
+  color: #d0cad8;
+
+  font-size: 15px;
+
+  margin-bottom: 30px;
+
+  letter-spacing: 0.5px;
+}
+
+/* =====================================
+   FORM
+===================================== */
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+
+  text-align: left;
+}
+
+/* Labels */
+
+.login-card form > label {
+  color: #f4c96b;
+
+  margin-top: 15px;
+  margin-bottom: 8px;
+
+  font-size: 15px;
+}
+
+/* =====================================
+   EMAIL & PASSWORD
+===================================== */
+
+.login-card input[type="email"],
+.login-card input[type="password"] {
+  width: 100%;
+
+  padding: 14px 15px;
+
+  background: rgba(255, 255, 255, 0.06);
+
+  border: 1px solid rgba(244, 201, 107, 0.4);
+
+  border-radius: 10px;
+
+  color: white;
+
+  font-size: 15px;
+
+  outline: none;
+
+  transition: 0.3s;
+}
+
+.login-card input[type="email"]::placeholder,
+.login-card input[type="password"]::placeholder {
+  color: #8e8998;
+}
+
+.login-card input[type="email"]:focus,
+.login-card input[type="password"]:focus {
+  border-color: #f4c96b;
+
+  box-shadow: 0 0 15px rgba(244, 201, 107, 0.3);
+}
+
+/* =====================================
+   REMEMBER ME + FORGOT PASSWORD
+===================================== */
+
+.login-options {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  margin-top: 20px;
+
+  font-size: 13px;
+}
+
+.remember-me {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: #d0cad8 !important;
+
+  margin: 0 !important;
+
+  cursor: pointer;
+}
+
+.remember-me input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+
+  margin: 0;
+
+  accent-color: #d4a84f;
+
+  cursor: pointer;
+}
+
+.forgot-password {
+  color: #f4c96b;
+
+  cursor: pointer;
+}
+
+.forgot-password:hover {
+  text-decoration: underline;
+}
+
+/* =====================================
+   LOGIN BUTTON
+===================================== */
+
+.login-card button {
+  width: 100%;
+
+  margin-top: 30px;
+
+  padding: 14px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #9c6b22,
+    #f4c96b
+  );
+
+  color: #11111a;
+
+  font-family: Georgia, serif;
+
+  font-size: 17px;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.login-card button:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 0 28px rgba(244, 201, 107, 0.6);
+}
+
+/* =====================================
+   SIGN UP TEXT
+===================================== */
+
+.signup-text {
+  color: #d0cad8;
+
+  margin-top: 25px;
+
+  text-align: center;
+
+  font-size: 14px;
+}
+
+.signup-text span {
+  color: #f4c96b;
+
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+.signup-text span:hover {
+  text-decoration: underline;
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 550px) {
+  .login-card {
+    width: 90%;
+    padding: 35px 25px;
+  }
+
+  .login-card h1 {
+    font-size: 32px;
+  }
+}
+/* FORCE DARK MAGICAL THEME */
+
+.login-page {
+  min-height: 100vh !important;
+  width: 100% !important;
+
+  background: linear-gradient(
+    135deg,
+    #02030a 0%,
+    #080d22 50%,
+    #160822 100%
+  ) !important;
+
+  position: relative !important;
+}
+
+.login-card {
+  background: #080b18 !important;
+
+  color: white !important;
+
+  border: 1px solid #f4c96b !important;
+
+  box-shadow:
+    0 0 30px rgba(244, 201, 107, 0.25),
+    0 0 80px rgba(90, 40, 150, 0.4) !important;
+}
+/* PASSWORD SHOW / HIDE */
+
+.password-container {
+  position: relative;
+  width: 100%;
+}
+
+.password-container input {
+  width: 100%;
+  padding-right: 50px !important;
+}
+
+.password-container {
+  position: relative;
+  width: 100%;
+}
+
+/* FIX PASSWORD BACKGROUND WHEN SHOWING PASSWORD */
+
+.password-container input[type="password"],
+.password-container input[type="text"] {
+  width: 100%;
+  padding: 14px 50px 14px 15px !important;
+
+  background: rgba(255, 255, 255, 0.06) !important;
+
+  border: 1px solid rgba(244, 201, 107, 0.4) !important;
+
+  border-radius: 10px;
+
+  color: white !important;
+
+  font-size: 15px;
+
+  outline: none;
+}
+
+
+.password-container input[type="password"]:focus,
+.password-container input[type="text"]:focus {
+  background: rgba(255, 255, 255, 0.08) !important;
+
+  border-color: #f4c96b !important;
+
+  box-shadow: 0 0 15px rgba(244, 201, 107, 0.3);
+}
+/* Keep email/password dark even when Chrome autofills */
+
+.login-card input[type="email"],
+.login-card input[type="password"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+/* Chrome autofill fix */
+
+.login-card input:-webkit-autofill,
+.login-card input:-webkit-autofill:hover,
+.login-card input:-webkit-autofill:focus,
+.login-card input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0a0d1c inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+
+  transition: background-color 9999s ease-in-out 0s;
+}

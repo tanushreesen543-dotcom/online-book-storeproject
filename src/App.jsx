@@ -1,10 +1,14 @@
+import { Routes, Route } from "react-router-dom";
+
+import Login from "./pages/Login.jsx";
 import Navbar from "./component/Navbar.jsx";
 import FeaturedBooks from "./component/FeaturedBooks.jsx";
 import Categories from "./component/Categories.jsx";
 import Footer from "./component/Footer.jsx";
+
 import "./App.css";
 
-function App() {
+function Home() {
   return (
     <>
       <Navbar />
@@ -13,7 +17,9 @@ function App() {
         <div className="magic-overlay"></div>
 
         <div className="hero-content">
-          <p className="welcome-text">✦ Welcome to BookNest ✦</p>
+          <p className="welcome-text">
+            ✦ Welcome to BookNest ✦
+          </p>
 
           <h1>
             Discover Your Next
@@ -37,11 +43,18 @@ function App() {
       </main>
 
       <FeaturedBooks />
-
       <Categories />
-
       <Footer />
     </>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/home" element={<Home />} />
+    </Routes>
   );
 }
 
