@@ -29,14 +29,20 @@
 
 .book-container {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 30px;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 8px 4px 24px;
+  scrollbar-width: thin;
 }
 
 .book-card {
   width: 270px;
+  flex: 0 0 270px;
   min-height: 430px;
+  scroll-snap-align: start;
   background: #fffaf0;
   border-radius: 12px;
   overflow: hidden;
@@ -70,6 +76,22 @@
 
 .book-image span {
   filter: drop-shadow(0 0 15px rgba(244, 201, 107, 0.6));
+}
+
+.book-cover-fallback {
+  display: none;
+}
+
+.book-image-fallback .book-cover-fallback {
+  display: block;
+}
+
+.book-cover {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
 }
 
 .book-info {
@@ -126,6 +148,25 @@
   background: #3a2358;
   box-shadow: 0 0 15px rgba(212, 168, 79, 0.4);
 }
+
+.carousel-controls { display: flex; justify-content: flex-end; gap: 10px; max-width: 1230px; margin: -24px auto 18px; }
+.carousel-controls button { width: 40px; height: 40px; border: 1px solid #b8862f; border-radius: 50%; background: #1b1630; color: #f4c96b; font-size: 22px; cursor: pointer; }
+.carousel-controls button:hover { background: #3a2358; }
+.read-online-link { display: inline-block; margin: -6px 0 14px; color: #7b5520; font-size: 14px; font-weight: bold; text-decoration: none; }
+.read-online-link:hover { text-decoration: underline; }
+
+.no-books-found {
+  max-width: 530px;
+  margin: 10px auto 0;
+  padding: 35px 25px;
+  border: 1px dashed #b8862f;
+  border-radius: 12px;
+  background: #fffaf0;
+}
+
+.no-books-found span { font-size: 35px; }
+.no-books-found h3 { margin: 12px 0 8px; color: #1c1a2e; }
+.no-books-found p { color: #666; }
 
 @media (max-width: 768px) {
   .featured-books {

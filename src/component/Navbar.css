@@ -16,7 +16,7 @@
   align-items: center;
   gap: 10px;
 
-  min-width: 180px;
+  min-width: 245px;
 
   font-size: 26px;
   font-family: Georgia, serif;
@@ -32,7 +32,8 @@
 
 .search-box {
   flex: 1;
-  max-width: 600px;
+  min-width: 0;
+  max-width: 340px;
 
   display: flex;
   align-items: center;
@@ -42,11 +43,12 @@
 
   overflow: hidden;
 
-  background: rgba(255, 255, 255, 0.08);
+  background: #fffdf5;
 }
 
 .search-box input {
   width: 100%;
+  min-width: 0;
   height: 45px;
 
   padding: 0 20px;
@@ -56,12 +58,12 @@
 
   background: transparent;
 
-  color: white;
+  color: #15111f;
   font-size: 15px;
 }
 
 .search-box input::placeholder {
-  color: #bdb7a5;
+  color: #6f6a5f;
 }
 
 .search-box button {
@@ -85,7 +87,7 @@
 }
 
 .nav-actions {
-  min-width: 150px;
+  min-width: 245px;
 
   display: flex;
   align-items: center;
@@ -128,4 +130,95 @@
 .cart-btn:hover {
   background: #d4a84f;
   color: #15111f;
+}
+
+.account-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.login-link,
+.register-link {
+  padding: 9px 12px;
+  border-radius: 20px;
+  color: #f4c96b;
+  font-size: 14px;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.login-link:hover {
+  color: #fff4d6;
+}
+
+.register-link,
+.buy-btn {
+  border: 1px solid #d4a84f;
+  background: linear-gradient(135deg, #d4a84f, #f4d27a);
+  color: #17111f;
+  font-weight: 700;
+}
+
+.buy-btn {
+  padding: 11px 15px;
+  border-radius: 25px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-decoration: none;
+}
+
+.buy-btn:hover,
+.register-link:hover {
+  background: #fff0b5;
+  color: #17111f;
+  transform: translateY(-2px);
+}
+
+.brand-mark--small {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+}
+
+.brand-mark--small .brand-mark__cover,
+.brand-mark--small .brand-mark__pages {
+  bottom: 4px;
+  width: 17px;
+  height: 22px;
+}
+
+.brand-mark--small .brand-mark__spark {
+  top: -6px;
+  right: -4px;
+  font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+  .navbar { gap: 16px; padding: 0 4%; }
+  .logo { min-width: 210px; font-size: 22px; }
+  .search-box { max-width: 250px; }
+  .nav-actions { min-width: auto; gap: 8px; }
+  .cart-btn { padding: 10px 12px; }
+}
+
+@media (max-width: 780px) {
+  .navbar { height: auto; min-height: 75px; flex-wrap: wrap; padding: 12px 6%; }
+  .logo { min-width: 0; flex: 1; font-size: 21px; }
+  .search-box { order: 4; flex: 0 0 100%; width: 100%; max-width: none; }
+  .account-links { margin-left: auto; }
+  .nav-actions { order: 3; flex: 0 0 100%; justify-content: space-between; margin-left: 0; }
+}
+
+@media (max-width: 520px) {
+  .navbar { padding: 10px 4%; }
+  .logo { font-size: 18px; }
+  .account-links { gap: 0; }
+  .login-link,
+  .register-link { padding: 8px 9px; }
+  .search-box input { height: 42px; padding: 0 15px; }
+  .search-box button { height: 42px; }
 }

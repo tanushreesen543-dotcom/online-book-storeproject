@@ -1,5 +1,5 @@
 /* =====================================
-   BOOKNEST - DARK MAGICAL LOGIN PAGE
+   THE MAGIC SHELF - DARK MAGICAL LOGIN PAGE
 ===================================== */
 
 * {
@@ -449,4 +449,22 @@
   caret-color: #ffffff !important;
 
   transition: background-color 9999s ease-in-out 0s;
+}
+
+/* A lightly floating open-book logo for The Magic Shelf. */
+.brand-lockup { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 auto 16px; width: fit-content; }
+.brand-lockup--login h1 { margin: 0; text-align: left; font-size: clamp(29px, 7vw, 38px); line-height: 1.05; white-space: nowrap; }
+.brand-mark { position: relative; display: inline-block; width: 43px; height: 43px; flex: 0 0 43px; animation: shelfFloat 3.4s ease-in-out infinite; filter: drop-shadow(0 0 7px rgba(244, 201, 107, 0.55)); }
+.brand-mark__cover, .brand-mark__pages { position: absolute; bottom: 6px; width: 21px; height: 28px; border: 2px solid #f4c96b; background: linear-gradient(145deg, #794b9c, #33204f); }
+.brand-mark__cover { left: 2px; border-radius: 4px 2px 2px 5px; transform: skewY(8deg); }
+.brand-mark__pages { right: 2px; border-radius: 2px 4px 5px 2px; background: linear-gradient(145deg, #fff5d6, #d7b977); transform: skewY(-8deg); }
+.brand-mark__spark { position: absolute; top: -5px; right: -2px; color: #fff4d6; font-size: 17px; line-height: 1; animation: sparkle 1.8s ease-in-out infinite; }
+@keyframes shelfFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes sparkle { 0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.65; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .brand-mark, .brand-mark__spark { animation: none; } }
+
+@media (max-width: 550px) {
+  .brand-lockup { gap: 10px; }
+  .brand-lockup--login h1 { font-size: 30px; }
+  .brand-mark { transform: scale(0.9); transform-origin: center; }
 }
