@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
-function Navbar({ cartCount = 0, searchQuery = "", onSearchChange = () => {}, onSearch = () => {} }) {
+function Navbar({ cartCount = 0, searchQuery = "", onSearchChange = () => {}, onSearch = () => {}, user = null, onLogout = () => {} }) {
   const navigate = useNavigate();
 
   const handleSearch = (event) => {
@@ -25,12 +25,11 @@ function Navbar({ cartCount = 0, searchQuery = "", onSearchChange = () => {}, on
       </form>
 
       <div className="account-links">
-        <Link to="/login" className="login-link">Log in</Link>
-        <Link to="/login" className="register-link">Sign up</Link>
+        {user ? <><span className="account-name" title={user.email}>Hi, {user.name.split(" ")[0]}</span><Link to="/orders" className="login-link">Orders</Link><button type="button" className="logout-link" onClick={onLogout}>Log out</button></> : <><Link to="/login" className="login-link">Log in</Link><Link to="/login?mode=signup" className="register-link">Sign up</Link></>}
       </div>
 
       <div className="nav-actions">
-        <button className="icon-btn" aria-label="Wishlist">♡</button>
+        <Link to="/wishlist" className="icon-btn" aria-label="Wishlist">♡</Link>
         <Link to="/cart" className="cart-btn">Cart{cartCount > 0 ? ` (${cartCount})` : ""}</Link>
         <Link to="/cart" className="buy-btn">Buy Books</Link>
       </div>

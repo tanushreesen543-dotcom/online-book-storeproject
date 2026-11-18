@@ -97,6 +97,8 @@
 }
 
 .icon-btn {
+  display: grid;
+  place-items: center;
   width: 42px;
   height: 42px;
 
@@ -109,6 +111,7 @@
 
   font-size: 25px;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .cart-btn {
@@ -138,6 +141,9 @@
   gap: 10px;
   white-space: nowrap;
 }
+.account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff4d6; font: 13px Arial, sans-serif; }
+.logout-link { border: 0; background: transparent; color: #f4c96b; padding: 9px 5px; font: 14px Arial, sans-serif; cursor: pointer; }
+.logout-link:hover { color: #fff4d6; text-decoration: underline; }
 
 .login-link,
 .register-link {

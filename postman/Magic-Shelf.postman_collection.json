@@ -1,0 +1,49 @@
+{
+  "info": {
+    "name": "The Magic Shelf API",
+    "description": "REST API requests for authentication, books, wishlists, and COD orders. Sign up and verify the OTP from your email before testing authenticated endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "" },
+    { "key": "email", "value": "reader@example.com" },
+    { "key": "password", "value": "ChangeMe123!" },
+    { "key": "name", "value": "Book Lover" },
+    { "key": "code", "value": "000000" },
+    { "key": "purpose", "value": "signup" },
+    { "key": "bookId", "value": "Fantasy-1" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Sign up and send OTP", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" }, "url": "{{baseUrl}}/api/auth/signup" } },
+        { "name": "Sign in and send OTP", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+        { "name": "Verify OTP (saves JWT)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  const result = pm.response.json();", "  pm.collectionVariables.set('token', result.token);", "  pm.collectionVariables.set('purpose', 'login');", "}"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{code}}\",\n  \"purpose\": \"{{purpose}}\"\n}" }, "url": "{{baseUrl}}/api/auth/verify" } },
+        { "name": "Resend OTP", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"purpose\": \"{{purpose}}\"\n}" }, "url": "{{baseUrl}}/api/auth/resend" } },
+        { "name": "My profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/auth/me" } }
+      ]
+    },
+    {
+      "name": "Books and wishlist",
+      "item": [
+        { "name": "Search books", "request": { "method": "GET", "url": "{{baseUrl}}/api/books?search=magic&limit=20" } },
+        { "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/categories" } },
+        { "name": "Get one book", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+        { "name": "Toggle wishlist", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/books/wishlist/{{bookId}}" } },
+        { "name": "My wishlist", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/books/wishlist/mine" } }
+      ]
+    },
+    {
+      "name": "Orders (cash on delivery)",
+      "item": [
+        { "name": "Place order", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"items\": [{ \"id\": \"{{bookId}}\", \"quantity\": 1 }],\n  \"shipping\": {\n    \"fullName\": \"{{name}}\",\n    \"phone\": \"+1 555 555 0100\",\n    \"address\": \"100 Example Street\",\n    \"city\": \"Springfield\",\n    \"postalCode\": \"12345\"\n  }\n}" }, "url": "{{baseUrl}}/api/orders" } },
+        { "name": "My orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/orders/mine" } },
+        { "name": "Cancel an order", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel" } }
+      ]
+    }
+  ]
+}

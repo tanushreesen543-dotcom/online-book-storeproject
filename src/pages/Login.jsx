@@ -1,11 +1,90 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { apiRequest } from "../lib/api.js";
 import "./Login.css";
 
 function Login() {
+  const [searchParams] = useSearchParams();
+  const [isSignup, setIsSignup] = useState(searchParams.get("mode") === "signup");
+  const [verificationPurpose, setVerificationPurpose] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const handleLogin = (event) => { event.preventDefault(); navigate("/home"); };
+
+  const setFeedback = (text, error = false) => {
+    setMessage(text);
+    setIsError(error);
+  };
+
+  const handleCredentials = async (event) => {
+    event.preventDefault();
+    setFeedback("");
+    setIsSubmitting(true);
+    try {
+      const result = await apiRequest(`/auth/${isSignup ? "signup" : "login"}`, {
+        method: "POST",
+        body: JSON.stringify({
+        ...(isSignup ? { name: name.trim() } : {}),
+        email: email.trim().toLowerCase(),
+        password,
+        }),
+      });
+      setVerificationPurpose(result.purpose);
+      setFeedback(result.message);
+    } catch (error) {
+      setFeedback(error.message, true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerification = async (event) => {
+    event.preventDefault();
+    setFeedback("");
+    setIsSubmitting(true);
+    try {
+      const result = await apiRequest("/auth/verify", {
+        method: "POST",
+        body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        code,
+        purpose: verificationPurpose,
+        }),
+      });
+      localStorage.setItem("magic-shelf-token", result.token);
+      localStorage.setItem("magic-shelf-user", JSON.stringify(result.user));
+      window.dispatchEvent(new Event("magic-shelf-auth-change"));
+      navigate("/home");
+    } catch (error) {
+      setFeedback(error.message, true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const resendCode = async () => {
+    setFeedback("");
+    setIsSubmitting(true);
+    try {
+      const result = await apiRequest("/auth/resend", { method: "POST", body: JSON.stringify({ email: email.trim().toLowerCase(), purpose: verificationPurpose }) });
+      setFeedback(result.message);
+    } catch (error) {
+      setFeedback(error.message, true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const toggleMode = () => {
+    setIsSignup((value) => !value);
+    setFeedback("");
+  };
 
   return (
     <div className="login-page">
@@ -17,24 +96,38 @@ function Login() {
           </span>
           <h1>The Magic Shelf</h1>
         </div>
-        <p className="welcome-text">Enter the magical world of books ✨</p>
-        <form onSubmit={handleLogin}>
-          <label>Email Address</label>
-          <input type="email" placeholder="Enter your email" required />
-          <label>Password</label>
-          <div className="password-container">
-            <input type={showPassword ? "text" : "password"} placeholder="Enter your password" required />
-            <span className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
-              {showPassword ? "🙈" : "👁️"}
-            </span>
-          </div>
-          <div className="login-options">
-            <label className="remember-me"><input type="checkbox" /><span>Remember me</span></label>
-            <span className="forgot-password">Forgot Password?</span>
-          </div>
-          <button type="submit">Enter The Magic Shelf ✨</button>
-        </form>
-        <p className="signup-text">Don't have an account? <span>Sign Up</span></p>
+        <p className="welcome-text">
+          {verificationPurpose ? "Check your inbox for a verification code ✨" : isSignup ? "Create your account and start exploring ✨" : "Enter the magical world of books ✨"}
+        </p>
+        {verificationPurpose ? (
+          <form onSubmit={handleVerification}>
+            <p className="verification-hint">We sent a 6-digit code to <strong>{email}</strong>. It expires in 10 minutes.</p>
+            <label htmlFor="otp-code">Email verification code</label>
+            <input id="otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
+            {message && <p className={`auth-message${isError ? " auth-message--error" : ""}`} role="alert">{message}</p>}
+            <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Please wait…" : "Verify email and continue"}</button>
+            <button type="button" className="resend-code" onClick={resendCode} disabled={isSubmitting}>Resend code</button>
+            <button type="button" className="resend-code" onClick={() => { setVerificationPurpose(""); setCode(""); setFeedback(""); }} disabled={isSubmitting}>Use a different email</button>
+          </form>
+        ) : (
+          <form onSubmit={handleCredentials}>
+            {isSignup && <>
+              <label htmlFor="name">Full Name</label>
+              <input id="name" type="text" autoComplete="name" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} />
+            </>}
+            <label htmlFor="email">Email Address</label>
+            <input id="email" type="email" autoComplete="email" placeholder="Enter your email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <label htmlFor="password">Password</label>
+            <div className="password-container">
+              <input id="password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "At least 8 characters" : "Enter your password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={isSignup ? 8 : undefined} maxLength={128} />
+              <button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
+            </div>
+            {message && <p className={`auth-message${isError ? " auth-message--error" : ""}`} role="alert">{message}</p>}
+            <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Please wait…" : isSignup ? "Create Account ✨" : "Continue with email ✨"}</button>
+          </form>
+        )}
+        {!verificationPurpose && <p className="signup-text">{isSignup ? "Already have an account? " : "Don't have an account? "}<button type="button" onClick={toggleMode}>{isSignup ? "Log in" : "Sign Up"}</button></p>}
+        <p className="login-home-link"><Link to="/">← Back to the bookstore</Link></p>
       </div>
     </div>
   );

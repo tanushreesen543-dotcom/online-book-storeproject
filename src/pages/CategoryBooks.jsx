@@ -1,16 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../component/Navbar.jsx";
 import Footer from "../component/Footer.jsx";
-import { booksByCategory } from "../data/catalog.js";
+import { apiRequest } from "../lib/api.js";
 import "./CategoryBooks.css";
 
-function CategoryBooks({ cartCount, onAddToCart, wishlistIds, onToggleWishlist, searchQuery, onSearchChange, onSearch }) {
+function CategoryBooks({ cartCount, onAddToCart, wishlistIds, onToggleWishlist, searchQuery, onSearchChange, onSearch, user, onLogout }) {
   const { categoryName } = useParams();
   const navigate = useNavigate();
   const [actionMessage, setActionMessage] = useState("");
+  const [books, setBooks] = useState([]);
+  const [loadError, setLoadError] = useState("");
   const category = decodeURIComponent(categoryName || "");
-  const books = booksByCategory[category] || [];
+
+  useEffect(() => {
+    let active = true;
+    apiRequest(`/books?category=${encodeURIComponent(category)}&limit=100`)
+      .then((result) => { if (active) { setBooks(result.books); setLoadError(""); } })
+      .catch((error) => { if (active) setLoadError(error.message); });
+    return () => { active = false; };
+  }, [category]);
 
   const showActionMessage = (message) => {
     setActionMessage(message);
@@ -24,7 +33,7 @@ function CategoryBooks({ cartCount, onAddToCart, wishlistIds, onToggleWishlist, 
 
   return (
     <>
-      <Navbar cartCount={cartCount} searchQuery={searchQuery} onSearchChange={onSearchChange} onSearch={onSearch} />
+      <Navbar cartCount={cartCount} searchQuery={searchQuery} onSearchChange={onSearchChange} onSearch={onSearch} user={user} onLogout={onLogout} />
       <main className="category-page">
         <header className="category-page-heading">
           <p>EXPLORE THE LIBRARY</p>
@@ -33,7 +42,7 @@ function CategoryBooks({ cartCount, onAddToCart, wishlistIds, onToggleWishlist, 
           <p className="category-action-message" aria-live="polite">{actionMessage}</p>
         </header>
 
-        {books.length > 0 ? (
+        {loadError ? <p className="category-page-empty" role="status">{loadError}</p> : books.length > 0 ? (
           <div className="category-page-grid">
             {books.map((book) => (
               <article className="category-page-card" key={book.id}>
@@ -68,7 +77,7 @@ function CategoryBooks({ cartCount, onAddToCart, wishlistIds, onToggleWishlist, 
             ))}
           </div>
         ) : (
-          <p className="category-page-empty">This category could not be found.</p>
+          <p className="category-page-empty">This category could not be found or has no books yet.</p>
         )}
       </main>
       <Footer />

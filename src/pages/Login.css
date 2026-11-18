@@ -343,6 +343,59 @@
   text-decoration: underline;
 }
 
+.login-card .signup-text button {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f4c96b;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-card .signup-text button:hover { transform: none; box-shadow: none; text-decoration: underline; }
+.login-home-link { margin: 15px 0 0; text-align: center; font: 14px Arial, sans-serif; }
+.login-home-link a { color: #d0cad8; text-decoration: none; }
+.login-home-link a:hover { color: #f4c96b; text-decoration: underline; }
+.password-container .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: auto;
+  margin: 0;
+  padding: 4px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #f4c96b;
+  font: 13px Arial, sans-serif;
+  cursor: pointer;
+}
+.password-container .password-toggle:hover { transform: translateY(-50%); box-shadow: none; text-decoration: underline; }
+.login-card form > input[type="text"]:not(#otp-code),
+.login-card form > #otp-code {
+  width: 100%;
+  padding: 14px 15px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(244, 201, 107, 0.4);
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+}
+.login-card form > #otp-code { text-align: center; letter-spacing: 0.45em; font: 600 24px/1.2 Arial, sans-serif; }
+.login-card form > input:focus { border-color: #f4c96b; outline: none; box-shadow: 0 0 15px rgba(244, 201, 107, 0.3); }
+.auth-message { margin: 18px 0 0; color: #a8e6b0; font: 14px/1.5 Arial, sans-serif; }
+.auth-message--error { color: #ff9a9a; }
+.login-card button:disabled { cursor: wait; opacity: 0.7; transform: none; }
+.verification-hint { margin: 0 0 12px; color: #d0cad8; font: 14px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
+.verification-hint strong { color: #f4c96b; }
+.login-card form .resend-code { margin: 12px auto 0; padding: 8px 12px; width: auto; border: 1px solid rgba(244, 201, 107, 0.4); background: transparent; color: #f4c96b; font-size: 14px; }
+.login-card form .resend-code:hover { transform: none; box-shadow: none; background: rgba(244, 201, 107, 0.08); }
+
 /* =====================================
    MOBILE RESPONSIVE
 ===================================== */
