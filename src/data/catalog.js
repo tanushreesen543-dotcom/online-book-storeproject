@@ -14,9 +14,127 @@ const entries = {
   Horror: ["Dracula|Bram Stoker", "Frankenstein|Mary Shelley", "The Shining|Stephen King", "It|Stephen King", "The Haunting of Hill House|Shirley Jackson", "The Exorcist|William Peter Blatty", "Bird Box|Josh Malerman", "Mexican Gothic|Silvia Moreno-Garcia", "The Only Good Indians|Stephen Graham Jones", "The Turn of the Screw|Henry James"],
   Thriller: ["The Silent Patient|Alex Michaelides", "The Girl on the Train|Paula Hawkins", "The Da Vinci Code|Dan Brown", "The Bourne Identity|Robert Ludlum", "Before I Go to Sleep|S.J. Watson", "Shutter Island|Dennis Lehane", "The Couple Next Door|Shari Lapena", "I Am Pilgrim|Terry Hayes", "The Reversal|Michael Connelly", "The Chain|Adrian McKinty"],
   Business: ["Zero to One|Peter Thiel", "Good to Great|Jim Collins", "The Hard Thing About Hard Things|Ben Horowitz", "Start with Why|Simon Sinek", "The Psychology of Money|Morgan Housel", "The Intelligent Investor|Benjamin Graham", "Blue Ocean Strategy|W. Chan Kim", "Measure What Matters|John Doerr", "The E-Myth Revisited|Michael E. Gerber", "Never Split the Difference|Chris Voss"],
+
+  "Harry Potter": [
+    "Harry Potter and the Philosopher's Stone|J.K. Rowling",
+    "Harry Potter and the Chamber of Secrets|J.K. Rowling",
+    "Harry Potter and the Prisoner of Azkaban|J.K. Rowling",
+    "Harry Potter and the Goblet of Fire|J.K. Rowling",
+    "Harry Potter and the Order of the Phoenix|J.K. Rowling",
+    "Harry Potter and the Half-Blood Prince|J.K. Rowling",
+    "Harry Potter and the Deathly Hallows|J.K. Rowling"
+  ],
+  "Disney Princess": [
+    "Cinderella|Charles Perrault",
+    "Snow White|Brothers Grimm",
+    "Sleeping Beauty|Charles Perrault",
+    "Beauty and the Beast|Gabrielle-Suzanne Barbot de Villeneuve",
+    "The Little Mermaid|Hans Christian Andersen",
+    "Rapunzel|Brothers Grimm",
+    "The Princess and the Frog|E.D. Baker",
+    "Aladdin|Traditional Tale",
+    "Mulan|Traditional Tale",
+    "Pocahontas|Disney Storybook",
+    "Brave|Disney Storybook",
+    "Frozen|Disney Storybook",
+    "Moana|Disney Storybook",
+    "The Princess Diaries|Meg Cabot",
+    "The Swan Princess|Traditional Tale"
+  ],
+  "Fairy Tales": [
+    "Alice's Adventures in Wonderland|Lewis Carroll",
+    "Through the Looking-Glass|Lewis Carroll",
+    "Peter Pan|J.M. Barrie",
+    "Pinocchio|Carlo Collodi",
+    "The Wonderful Wizard of Oz|L. Frank Baum",
+    "The Snow Queen|Hans Christian Andersen",
+    "The Ugly Duckling|Hans Christian Andersen",
+    "The Little Match Girl|Hans Christian Andersen",
+    "The Twelve Dancing Princesses|Brothers Grimm",
+    "The Frog Prince|Brothers Grimm",
+    "Hansel and Gretel|Brothers Grimm",
+    "Little Red Riding Hood|Charles Perrault",
+    "Puss in Boots|Charles Perrault",
+    "Rumpelstiltskin|Brothers Grimm",
+    "The Elves and the Shoemaker|Brothers Grimm",
+    "The Golden Goose|Brothers Grimm",
+    "The Princess and the Pea|Hans Christian Andersen",
+    "The Emperor's New Clothes|Hans Christian Andersen",
+    "The Pied Piper of Hamelin|Robert Browning",
+    "The Enchanted Castle|E. Nesbit"
+  ],
+  "Fantasy & Magic": [
+    "The Golden Compass|Philip Pullman",
+    "The Subtle Knife|Philip Pullman",
+    "The Amber Spyglass|Philip Pullman",
+    "The Magician's Nephew|C.S. Lewis",
+    "Prince Caspian|C.S. Lewis",
+    "The Voyage of the Dawn Treader|C.S. Lewis",
+    "The Silver Chair|C.S. Lewis",
+    "The Last Battle|C.S. Lewis",
+    "The Graveyard Book|Neil Gaiman",
+    "Stardust|Neil Gaiman",
+    "Neverwhere|Neil Gaiman",
+    "Howl's Moving Castle|Diana Wynne Jones",
+    "Castle in the Air|Diana Wynne Jones",
+    "The Enchanted Forest Chronicles|Patricia C. Wrede",
+    "The School for Good and Evil|Soman Chainani",
+    "The Last Unicorn|Peter S. Beagle",
+    "The Dark Is Rising|Susan Cooper",
+    "The Amulet of Samarkand|Jonathan Stroud",
+    "The Golden Key|George MacDonald",
+    "The Princess Bride|William Goldman"
+  ],
+  "Kids Story Books": [
+    "The BFG|Roald Dahl",
+    "Fantastic Mr Fox|Roald Dahl",
+    "James and the Giant Peach|Roald Dahl",
+    "The Witches|Roald Dahl",
+    "The Magic Faraway Tree|Enid Blyton",
+    "The Enchanted Wood|Enid Blyton",
+    "The Secret Seven|Enid Blyton",
+    "The Famous Five|Enid Blyton",
+    "Pippi Longstocking|Astrid Lindgren",
+    "Winnie-the-Pooh|A.A. Milne",
+    "The House at Pooh Corner|A.A. Milne",
+    "The Railway Children|E. Nesbit",
+    "Five Children and It|E. Nesbit",
+    "The Little Prince|Antoine de Saint-Exupery",
+    "Anne of Green Gables|L.M. Montgomery"
+  ],
+  "Adventure Stories": [
+    "The Jungle Book|Rudyard Kipling",
+    "Kidnapped|Robert Louis Stevenson",
+    "The Swiss Family Robinson|Johann David Wyss",
+    "The Coral Island|R.M. Ballantyne",
+    "The Mysterious Island|Jules Verne",
+    "Journey to the Center of the Earth|Jules Verne",
+    "Twenty Thousand Leagues Under the Sea|Jules Verne",
+    "The Red Badge of Courage|Stephen Crane",
+    "The Black Arrow|Robert Louis Stevenson",
+    "The Adventures of Tom Sawyer|Mark Twain"
+  ],
+  "Classic Mysteries": [
+    "The Hound of the Baskervilles|Arthur Conan Doyle",
+    "A Study in Scarlet|Arthur Conan Doyle",
+    "The Sign of Four|Arthur Conan Doyle",
+    "The Secret of the Old Clock|Carolyn Keene",
+    "The Mystery of the Blue Train|Agatha Christie"
+  ],
+  "Classic Novels": [
+    "Little Women|Louisa May Alcott",
+    "The Secret Garden|Frances Hodgson Burnett",
+    "Black Beauty|Anna Sewell",
+    "Anne of Avonlea|L.M. Montgomery",
+    "The Adventures of Sherlock Holmes|Arthur Conan Doyle",
+    "David Copperfield|Charles Dickens",
+    "Oliver Twist|Charles Dickens",
+    "A Christmas Carol|Charles Dickens"
+  ]
+
 };
 
-const icons = { Fantasy: "🦄", Mystery: "🔎", Adventure: "🗺️", Magic: "✨", History: "📜", Romance: "💗", Education: "🎓", "Kids Books": "🧸", Novels: "📖", Science: "🔬", Technology: "💻", "Self Development": "🧠", Horror: "👻", Thriller: "⚡", Business: "💼" };
+const icons = { Fantasy: "🦄", Mystery: "🔎", Adventure: "🗺️", Magic: "✨", History: "📜", Romance: "💗", Education: "🎓", "Kids Books": "🧸", Novels: "📖", Science: "🔬", Technology: "💻", "Self Development": "🧠", Horror: "👻", Thriller: "⚡", Business: "💼", "Harry Potter": "⚡",  "Disney Princess": "👑","Fairy Tales": "🧚","Fantasy & Magic": "✨","Kids Story Books": "🧸","Adventure Stories": "🗺️","Classic Mysteries": "🔎","Classic Novels": "📚"};
 
 export const categories = Object.keys(entries).map((name) => ({ name, icon: icons[name] }));
 export const booksByCategory = Object.fromEntries(Object.entries(entries).map(([category, books]) => [category, books.map((entry, index) => {

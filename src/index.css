@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap");
 
 * {
@@ -232,26 +233,6 @@ h5 {
 
 .categories-section {
   padding: 90px 0;
-}
-
-.category-card {
-  text-align: center;
-  padding: 35px 20px;
-  border-radius: 18px;
-  background: white;
-  cursor: pointer;
-  border: 1px solid #eee5d9;
-  transition: 0.3s;
-}
-
-.category-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
-}
-
-.category-card i {
-  font-size: 35px;
-  color: #b5793d;
 }
 
 .category-card h5 {
