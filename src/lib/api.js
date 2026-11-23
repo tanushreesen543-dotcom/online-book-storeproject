@@ -1,8 +1,11 @@
-const API_BASE = import.meta.env.VITE_API_URL || "";
+
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("magic-shelf-token");
+
   let response;
+
   try {
     response = await fetch(`${API_BASE}/api${path}`, {
       ...options,
@@ -13,14 +16,23 @@ export async function apiRequest(path, options = {}) {
       },
     });
   } catch {
-    throw new Error("The bookstore service is offline. Start the API server and check its MongoDB connection.");
+    throw new Error(
+      "The bookstore service is offline. Please check the API server."
+    );
   }
+
   const contentType = response.headers.get("content-type") || "";
-  const data = contentType.includes("application/json") ? await response.json().catch(() => ({})) : {};
+
+  const data = contentType.includes("application/json")
+    ? await response.json().catch(() => ({}))
+    : {};
+
   if (!response.ok) {
-    if (data.message) throw new Error(data.message);
-    throw new Error("The bookstore API is unavailable. Start the API server and check its MongoDB connection.");
+    throw new Error(
+      data.message || "The bookstore API is unavailable."
+    );
   }
+
   return data;
 }
 

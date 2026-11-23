@@ -1,10 +1,14 @@
 
 import { useNavigate } from "react-router-dom";
-import { categories } from "../data/catalog.js";
+import { categories as catalogCategories } from "../data/catalog.js";
 import "./CategoryCatalog.css";
 
 function CategoryCatalog() {
   const navigate = useNavigate();
+
+  const categories = Array.isArray(catalogCategories)
+    ? catalogCategories
+    : [];
 
   return (
     <section className="categories" id="categories">
@@ -16,6 +20,7 @@ function CategoryCatalog() {
       <div className="category-container">
         {categories.map((category) => (
           <button
+            type="button"
             className="category-card"
             key={category.name}
             onClick={() =>
@@ -27,6 +32,12 @@ function CategoryCatalog() {
           </button>
         ))}
       </div>
+
+      {categories.length === 0 && (
+        <p className="no-books-found">
+          No categories are available right now.
+        </p>
+      )}
     </section>
   );
 }
