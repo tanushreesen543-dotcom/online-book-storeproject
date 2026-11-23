@@ -136,3 +136,5 @@ data/
 .yarn/install-state.gz
 .pnp.*
 .DS_Store
+server/routes/orders.backup.js
+src/component/CategoryCatalog.css.backup

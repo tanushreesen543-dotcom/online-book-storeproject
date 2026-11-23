@@ -38,6 +38,8 @@ async function sendOtp(user, purpose) {
   });
   if (!response.ok) {
     console.error("Resend email delivery failed:", response.status, await response.text());
+    console.log("OTP email request reached Resend");
+    console.log("RESEND DEBUG:", response.status);
     const error = new Error("We could not send your verification email. Please try again shortly.");
     error.status = 502;
     throw error;
@@ -59,6 +61,7 @@ function publicUser(user) {
 }
 
 router.post("/signup", async (request, response, next) => {
+    console.log("SIGNUP ROUTE HIT");
   try {
     const name = typeof request.body.name === "string" ? request.body.name.trim() : "";
     const email = validEmail(request.body.email) ? request.body.email.trim().toLowerCase() : "";
