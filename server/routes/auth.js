@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
 import { randomInt } from "node:crypto";
 import User from "../models/User.js";
 import { authenticate } from "../middleware/authenticate.js";
@@ -14,11 +15,6 @@ function validEmail(value) {
 }
 
 async function sendOtp(user, purpose) {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-    const error = new Error("Email delivery is not configured on the server.");
-    error.status = 503;
-    throw error;
-  }
   const now = Date.now();
   if (user.otpSentAt && now - user.otpSentAt.getTime() < OTP_RESEND_MS) {
     const error = new Error("Please wait a minute before requesting another code.");
@@ -26,23 +22,51 @@ async function sendOtp(user, purpose) {
     throw error;
   }
   const code = String(randomInt(100000, 1000000));
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.EMAIL_FROM,
-      to: [user.email],
-      subject: purpose === "signup" ? "Verify your Magic Shelf account" : "Your Magic Shelf sign-in code",
-      text: `Hello ${user.name},\n\nYour verification code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
-    }),
-  });
-  if (!response.ok) {
-    console.error("Resend email delivery failed:", response.status, await response.text());
-    console.log("OTP email request reached Resend");
-    console.log("RESEND DEBUG:", response.status);
-    const error = new Error("We could not send your verification email. Please try again shortly.");
-    error.status = 502;
-    throw error;
+  const subject = purpose === "signup" ? "Verify your Magic Shelf account" : "Your Magic Shelf sign-in code";
+  const text = `Hello ${user.name},\n\nYour verification code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`;
+
+  if (process.env.EMAIL_PROVIDER === "gmail") {
+    const gmailUser = process.env.GMAIL_USER?.trim();
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+    if (!gmailUser || !gmailAppPassword) {
+      const error = new Error("Gmail email delivery is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the server environment.");
+      error.status = 503;
+      throw error;
+    }
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailAppPassword },
+    });
+    try {
+      await transporter.sendMail({
+        from: `The Magic Shelf <${gmailUser}>`,
+        to: user.email,
+        subject,
+        text,
+      });
+    } catch (cause) {
+      console.error("Gmail email delivery failed:", cause.code || cause.name);
+      const error = new Error("We could not send your verification email. Check the Gmail app password and try again.");
+      error.status = 502;
+      throw error;
+    }
+  } else {
+    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+      const error = new Error("Email delivery is not configured on the server.");
+      error.status = 503;
+      throw error;
+    }
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [user.email], subject, text }),
+    });
+    if (!response.ok) {
+      console.error("Resend email delivery failed:", response.status, await response.text());
+      const error = new Error("We could not send your verification email. Please try again shortly.");
+      error.status = 502;
+      throw error;
+    }
   }
   user.otpHash = await bcrypt.hash(code, 10);
   user.otpPurpose = purpose;
@@ -57,7 +81,12 @@ function issueToken(user) {
 }
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role || "customer",
+  };
 }
 
 router.post("/signup", async (request, response, next) => {

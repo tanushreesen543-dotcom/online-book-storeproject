@@ -12,6 +12,8 @@ import orderRoutes from "./routes/orders.js";
 import { seedBooks } from "./seedBooks.js";
 
 const app = express();
+console.log("Resend key loaded:", !!process.env.RESEND_API_KEY);
+console.log("Email sender loaded:", !!process.env.EMAIL_FROM);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT || 3000);
 
