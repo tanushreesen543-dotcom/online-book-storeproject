@@ -16,3 +16,12 @@ export async function authenticate(request, response, next) {
     response.status(401).json({ message: "Your session has expired. Please sign in again." });
   }
 }
+export function requireAdmin(request, response, next) {
+  if (!request.user || request.user.role !== "admin") {
+    return response.status(403).json({
+      message: "Admin access required.",
+    });
+  }
+
+  next();
+}

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../lib/api.js";
@@ -5,7 +6,11 @@ import "./Login.css";
 
 function Login() {
   const [searchParams] = useSearchParams();
-  const [isSignup, setIsSignup] = useState(searchParams.get("mode") === "signup");
+  const isAdminLogin = searchParams.get("mode") === "admin";
+
+  const [isSignup, setIsSignup] = useState(
+    searchParams.get("mode") === "signup" && !isAdminLogin
+  );
   const [verificationPurpose, setVerificationPurpose] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
@@ -15,6 +20,7 @@ function Login() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const navigate = useNavigate();
 
   const setFeedback = (text, error = false) => {
@@ -26,15 +32,20 @@ function Login() {
     event.preventDefault();
     setFeedback("");
     setIsSubmitting(true);
+
     try {
-      const result = await apiRequest(`/auth/${isSignup ? "signup" : "login"}`, {
-        method: "POST",
-        body: JSON.stringify({
-        ...(isSignup ? { name: name.trim() } : {}),
-        email: email.trim().toLowerCase(),
-        password,
-        }),
-      });
+      const result = await apiRequest(
+        `/auth/${isSignup ? "signup" : "login"}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            ...(isSignup ? { name: name.trim() } : {}),
+            email: email.trim().toLowerCase(),
+            password,
+          }),
+        }
+      );
+
       setVerificationPurpose(result.purpose);
       setFeedback(result.message);
     } catch (error) {
@@ -48,19 +59,26 @@ function Login() {
     event.preventDefault();
     setFeedback("");
     setIsSubmitting(true);
+
     try {
       const result = await apiRequest("/auth/verify", {
         method: "POST",
         body: JSON.stringify({
-        email: email.trim().toLowerCase(),
-        code,
-        purpose: verificationPurpose,
+          email: email.trim().toLowerCase(),
+          code,
+          purpose: verificationPurpose,
         }),
       });
+
       localStorage.setItem("magic-shelf-token", result.token);
-      localStorage.setItem("magic-shelf-user", JSON.stringify(result.user));
+      localStorage.setItem(
+        "magic-shelf-user",
+        JSON.stringify(result.user)
+      );
+
       window.dispatchEvent(new Event("magic-shelf-auth-change"));
-      navigate("/home");
+
+      navigate(isAdminLogin ? "/admin" : "/home");
     } catch (error) {
       setFeedback(error.message, true);
     } finally {
@@ -71,8 +89,16 @@ function Login() {
   const resendCode = async () => {
     setFeedback("");
     setIsSubmitting(true);
+
     try {
-      const result = await apiRequest("/auth/resend", { method: "POST", body: JSON.stringify({ email: email.trim().toLowerCase(), purpose: verificationPurpose }) });
+      const result = await apiRequest("/auth/resend", {
+        method: "POST",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          purpose: verificationPurpose,
+        }),
+      });
+
       setFeedback(result.message);
     } catch (error) {
       setFeedback(error.message, true);
@@ -89,45 +115,190 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <div className="brand-lockup brand-lockup--login" aria-label="The Magic Shelf">
+        <div className="brand-lockup brand-lockup--login">
           <span className="brand-mark" aria-hidden="true">
-            <span className="brand-mark__cover" /><span className="brand-mark__pages" />
+            <span className="brand-mark__cover" />
+            <span className="brand-mark__pages" />
             <span className="brand-mark__spark">✦</span>
           </span>
+
           <h1>The Magic Shelf</h1>
         </div>
+
+        <h2 style={{ textAlign: "center", marginBottom: "10px" }}>
+          {isAdminLogin ? "Admin Login" : ""}
+        </h2>
+
         <p className="welcome-text">
-          {verificationPurpose ? "Check your inbox for a verification code ✨" : isSignup ? "Create your account and start exploring ✨" : "Enter the magical world of books ✨"}
+          {verificationPurpose
+            ? "Check your inbox for a verification code ✨"
+            : isAdminLogin
+            ? "Welcome back, Administrator ✨"
+            : isSignup
+            ? "Create your account and start exploring ✨"
+            : "Enter the magical world of books ✨"}
         </p>
+
         {verificationPurpose ? (
           <form onSubmit={handleVerification}>
-            <p className="verification-hint">We sent a 6-digit code to <strong>{email}</strong>. It expires in 10 minutes.</p>
+            <p className="verification-hint">
+              We sent a 6-digit code to <strong>{email}</strong>.
+              It expires in 10 minutes.
+            </p>
+
             <label htmlFor="otp-code">Email verification code</label>
-            <input id="otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
-            {message && <p className={`auth-message${isError ? " auth-message--error" : ""}`} role="alert">{message}</p>}
-            <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Please wait…" : "Verify email and continue"}</button>
-            <button type="button" className="resend-code" onClick={resendCode} disabled={isSubmitting}>Resend code</button>
-            <button type="button" className="resend-code" onClick={() => { setVerificationPurpose(""); setCode(""); setFeedback(""); }} disabled={isSubmitting}>Use a different email</button>
+            <input
+              id="otp-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              placeholder="000000"
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              required
+            />
+
+            {message && (
+              <p
+                className={`auth-message${isError ? " auth-message--error" : ""}`}
+                role="alert"
+              >
+                {message}
+              </p>
+            )}
+
+            <button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Please wait…" : "Verify email and continue"}
+            </button>
+
+            <button
+              type="button"
+              className="resend-code"
+              onClick={resendCode}
+              disabled={isSubmitting}
+            >
+              Resend code
+            </button>
+
+            <button
+              type="button"
+              className="resend-code"
+              onClick={() => {
+                setVerificationPurpose("");
+                setCode("");
+                setFeedback("");
+              }}
+              disabled={isSubmitting}
+            >
+              Use a different email
+            </button>
           </form>
         ) : (
           <form onSubmit={handleCredentials}>
-            {isSignup && <>
-              <label htmlFor="name">Full Name</label>
-              <input id="name" type="text" autoComplete="name" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} />
-            </>}
+            {isSignup && (
+              <>
+                <label htmlFor="name">Full Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  required
+                  minLength={2}
+                  maxLength={80}
+                />
+              </>
+            )}
+
             <label htmlFor="email">Email Address</label>
-            <input id="email" type="email" autoComplete="email" placeholder="Enter your email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+
             <label htmlFor="password">Password</label>
             <div className="password-container">
-              <input id="password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "At least 8 characters" : "Enter your password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={isSignup ? 8 : undefined} maxLength={128} />
-              <button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                placeholder={
+                  isSignup ? "At least 8 characters" : "Enter your password"
+                }
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={isSignup ? 8 : undefined}
+                maxLength={128}
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
             </div>
-            {message && <p className={`auth-message${isError ? " auth-message--error" : ""}`} role="alert">{message}</p>}
-            <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Please wait…" : isSignup ? "Create Account ✨" : "Continue with email ✨"}</button>
+
+            {message && (
+              <p
+                className={`auth-message${isError ? " auth-message--error" : ""}`}
+                role="alert"
+              >
+                {message}
+              </p>
+            )}
+
+            <button type="submit" disabled={isSubmitting}>
+              {isSubmitting
+                ? "Please wait…"
+                : isAdminLogin
+                ? "Admin Login"
+                : isSignup
+                ? "Create Account ✨"
+                : "Continue with email ✨"}
+            </button>
           </form>
         )}
-        {!verificationPurpose && <p className="signup-text">{isSignup ? "Already have an account? " : "Don't have an account? "}<button type="button" onClick={toggleMode}>{isSignup ? "Log in" : "Sign Up"}</button></p>}
-        <p className="login-home-link"><Link to="/">← Back to the bookstore</Link></p>
+
+        {!verificationPurpose && !isAdminLogin && (
+          <p className="signup-text">
+            {isSignup
+              ? "Already have an account? "
+              : "Don't have an account? "}
+            <button type="button" onClick={toggleMode}>
+              {isSignup ? "Log in" : "Sign Up"}
+            </button>
+          </p>
+        )}
+
+        {!verificationPurpose && (
+          <p className="signup-text" style={{ marginTop: "16px" }}>
+            {isAdminLogin ? (
+              <Link to="/login">← User Login</Link>
+            ) : (
+              <Link to="/login?mode=admin">Admin Login</Link>
+            )}
+          </p>
+        )}
+
+        <p className="login-home-link">
+          <Link to="/">← Back to the bookstore</Link>
+        </p>
       </div>
     </div>
   );

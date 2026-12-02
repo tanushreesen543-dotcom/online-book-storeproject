@@ -6,6 +6,11 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true, select: false },
   isVerified: { type: Boolean, default: false },
   otpHash: { type: String, select: false },
+  role: {
+  type: String,
+  enum: ["user", "admin"],
+  default: "user",
+},
   otpPurpose: { type: String, enum: ["signup", "login"] },
   otpExpiresAt: Date,
   otpSentAt: Date,
