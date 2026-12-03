@@ -42,3 +42,5 @@ export function adminOnly(request, response, next) {
 
   next();
 }
+
+export const requireAdmin = adminOnly;
