@@ -20,6 +20,7 @@ function validEmail(value) {
   );
 }
 
+// OTP is kept ONLY for admin login.
 async function sendOtp(user, purpose) {
   const now = Date.now();
 
@@ -36,10 +37,7 @@ async function sendOtp(user, purpose) {
 
   const code = String(randomInt(100000, 1000000));
 
-  const subject =
-    purpose === "signup"
-      ? "Verify your Magic Shelf account"
-      : "Your Magic Shelf Admin verification code";
+  const subject = "Your Magic Shelf Admin verification code";
 
   const text = `Hello ${user.name},
 
@@ -49,7 +47,8 @@ If you did not request it, you can ignore this email.`;
 
   if (process.env.EMAIL_PROVIDER === "gmail") {
     const gmailUser = process.env.GMAIL_USER?.trim();
-    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+    const gmailAppPassword =
+      process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
 
     if (!gmailUser || !gmailAppPassword) {
       const error = new Error(
@@ -81,7 +80,7 @@ If you did not request it, you can ignore this email.`;
       );
 
       const error = new Error(
-        "We could not send your verification email. Check the Gmail configuration and try again."
+        "We could not send your admin verification email."
       );
       error.status = 502;
       throw error;
@@ -117,7 +116,7 @@ If you did not request it, you can ignore this email.`;
       );
 
       const error = new Error(
-        "We could not send your verification email. Please try again shortly."
+        "We could not send your admin verification email."
       );
       error.status = 502;
       throw error;
@@ -157,7 +156,7 @@ function publicUser(user) {
   };
 }
 
-// USER SIGNUP
+// NORMAL USER SIGNUP - NO OTP
 router.post("/signup", async (request, response, next) => {
   try {
     const name =
@@ -198,22 +197,36 @@ router.post("/signup", async (request, response, next) => {
       });
     }
 
+    // Never allow public signup to overwrite an admin account.
+    if (user?.role === "admin") {
+      return response.status(409).json({
+        message: "This email cannot be used for public signup.",
+      });
+    }
+
     if (!user) {
       user = new User({ name, email });
     }
 
     user.name = name;
+    user.email = email;
     user.passwordHash = await bcrypt.hash(password, 12);
-
-    // Public signup can never create an admin account.
     user.role = "user";
+    user.isVerified = true;
+
+    // Clear any previous signup OTP data.
+    user.otpHash = undefined;
+    user.otpPurpose = undefined;
+    user.otpExpiresAt = undefined;
+    user.otpSentAt = undefined;
+    user.otpAttempts = 0;
 
     await user.save();
-    await sendOtp(user, "signup");
 
-    return response.status(200).json({
-      message: `Verification code sent to ${email}.`,
-      purpose: "signup",
+    return response.status(201).json({
+      token: issueToken(user),
+      user: publicUser(user),
+      message: "Account created successfully.",
     });
   } catch (error) {
     next(error);
@@ -244,13 +257,23 @@ router.post("/login", async (request, response, next) => {
 
     if (
       !user ||
-      !user.isVerified ||
       user.role !== "user" ||
       !(await bcrypt.compare(password, user.passwordHash))
     ) {
       return response.status(401).json({
         message: "Email or password is incorrect.",
       });
+    }
+
+    // Demo mode: normal users do not need email OTP.
+    if (!user.isVerified) {
+      user.isVerified = true;
+      user.otpHash = undefined;
+      user.otpPurpose = undefined;
+      user.otpExpiresAt = undefined;
+      user.otpSentAt = undefined;
+      user.otpAttempts = 0;
+      await user.save();
     }
 
     return response.json({
@@ -263,7 +286,7 @@ router.post("/login", async (request, response, next) => {
   }
 });
 
-// ADMIN LOGIN - EMAIL + PASSWORD, THEN OTP
+// ADMIN LOGIN - PASSWORD + OTP
 router.post("/admin/login", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
@@ -307,7 +330,7 @@ router.post("/admin/login", async (request, response, next) => {
   }
 });
 
-// RESEND OTP - SIGNUP OR ADMIN LOGIN
+// RESEND OTP - ADMIN ONLY
 router.post("/resend", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
@@ -316,10 +339,7 @@ router.post("/resend", async (request, response, next) => {
 
     const purpose = request.body.purpose;
 
-    if (
-      !email ||
-      !["signup", "admin-login"].includes(purpose)
-    ) {
+    if (!email || purpose !== "admin-login") {
       return response.status(400).json({
         message: "Invalid verification request.",
       });
@@ -329,27 +349,26 @@ router.post("/resend", async (request, response, next) => {
 
     if (
       !user ||
-      (purpose === "signup" && user.isVerified) ||
-      (purpose === "admin-login" &&
-        (!user.isVerified || user.role !== "admin"))
+      !user.isVerified ||
+      user.role !== "admin"
     ) {
       return response.status(400).json({
-        message: "We could not find an account for this request.",
+        message: "We could not find an admin account.",
       });
     }
 
-    await sendOtp(user, purpose);
+    await sendOtp(user, "admin-login");
 
     return response.json({
       message: `A new verification code was sent to ${email}.`,
-      purpose,
+      purpose: "admin-login",
     });
   } catch (error) {
     next(error);
   }
 });
 
-// VERIFY SIGNUP OR ADMIN OTP
+// VERIFY ADMIN OTP ONLY
 router.post("/verify", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
@@ -366,10 +385,10 @@ router.post("/verify", async (request, response, next) => {
     if (
       !email ||
       !/^\d{6}$/.test(code) ||
-      !["signup", "admin-login"].includes(purpose)
+      purpose !== "admin-login"
     ) {
       return response.status(400).json({
-        message: "Enter a valid email and the 6-digit code.",
+        message: "Enter a valid admin email and 6-digit code.",
       });
     }
 
@@ -377,7 +396,7 @@ router.post("/verify", async (request, response, next) => {
 
     if (
       !user ||
-      user.otpPurpose !== purpose ||
+      user.otpPurpose !== "admin-login" ||
       !user.otpHash
     ) {
       return response.status(400).json({
@@ -385,18 +404,9 @@ router.post("/verify", async (request, response, next) => {
       });
     }
 
-    if (
-      purpose === "admin-login" &&
-      (!user.isVerified || user.role !== "admin")
-    ) {
+    if (!user.isVerified || user.role !== "admin") {
       return response.status(403).json({
         message: "Admin access required.",
-      });
-    }
-
-    if (purpose === "signup" && user.isVerified) {
-      return response.status(400).json({
-        message: "This account is already verified. Please sign in.",
       });
     }
 
@@ -421,10 +431,6 @@ router.post("/verify", async (request, response, next) => {
       });
     }
 
-    if (purpose === "signup") {
-      user.isVerified = true;
-    }
-
     user.otpHash = undefined;
     user.otpPurpose = undefined;
     user.otpExpiresAt = undefined;
@@ -436,10 +442,7 @@ router.post("/verify", async (request, response, next) => {
     return response.json({
       token: issueToken(user),
       user: publicUser(user),
-      message:
-        purpose === "signup"
-          ? "Email verified successfully."
-          : "Admin login successful.",
+      message: "Admin login successful.",
     });
   } catch (error) {
     next(error);
