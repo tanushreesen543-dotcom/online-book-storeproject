@@ -11,8 +11,8 @@
 
 .footer-top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.3fr;
-  gap: 45px;
+  grid-template-columns: 1.7fr 0.8fr 1fr 1.5fr 1fr 1fr;
+  gap: 32px;
   padding-bottom: 50px;
 }
 
@@ -36,15 +36,18 @@
   margin-bottom: 20px;
 }
 
-.footer-links p {
+.footer-links p,
+.footer-links a {
+  display: block;
   color: #c9c2b5;
   margin-bottom: 12px;
   font-size: 15px;
-  cursor: pointer;
   transition: 0.3s;
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
-.footer-links p:hover {
+.footer-links a:hover {
   color: #f4c96b;
   transform: translateX(5px);
 }
@@ -64,7 +67,7 @@
 
 @media (max-width: 900px) {
   .footer-top {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

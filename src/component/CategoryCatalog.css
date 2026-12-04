@@ -27,6 +27,44 @@
   margin: 10px 0;
 }
 
+.category-heading > span {
+  display: block;
+  margin-top: 10px;
+  color: #c9c2b5;
+}
+
+.main-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 30px;
+}
+
+.main-category-option {
+  border: 1px solid rgba(212, 168, 79, 0.6);
+  border-radius: 999px;
+  padding: 10px 20px;
+  color: #fff4d6;
+  background: rgba(255, 255, 255, 0.05);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.main-category-option:hover,
+.main-category-option.active {
+  color: #17111f;
+  background: #f4c96b;
+  transform: translateY(-2px);
+}
+
+.exact-category-heading {
+  margin: 0 0 22px;
+  color: #fff4d6;
+  font: 600 22px Georgia, serif;
+}
+
 /* ================= CATEGORY GRID ================= */
 
 .category-container {
