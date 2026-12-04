@@ -4,9 +4,13 @@ import crypto from "node:crypto";
 import Razorpay from "razorpay";
 import Book from "../models/Book.js";
 import Order from "../models/Order.js";
-import { authenticate } from "../middleware/authenticate.js";
+import {
+  authenticate,
+  requireAdmin,
+} from "../middleware/authenticate.js";
 
 const router = Router();
+
 router.use(authenticate);
 
 function getRazorpay() {
@@ -14,7 +18,10 @@ function getRazorpay() {
   const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
   if (!key_id || !key_secret) {
-    throw Object.assign(new Error("Razorpay keys are not configured on the server."), { status: 503 });
+    throw Object.assign(
+      new Error("Razorpay keys are not configured on the server."),
+      { status: 503 }
+    );
   }
 
   return {
@@ -42,7 +49,9 @@ function validateShipping(shipping) {
     address.postalCode.length < 4
   ) {
     throw Object.assign(
-      new Error("Enter a complete name, phone number, street address, city, and postal code."),
+      new Error(
+        "Enter a complete name, phone number, street address, city, and postal code."
+      ),
       { status: 400 }
     );
   }
@@ -89,7 +98,9 @@ async function reserveBooks(items) {
 
       if (!book) {
         throw Object.assign(
-          new Error("A book is unavailable or has insufficient stock. Refresh your cart and try again."),
+          new Error(
+            "A book is unavailable or has insufficient stock. Refresh your cart and try again."
+          ),
           { status: 409 }
         );
       }
@@ -109,7 +120,10 @@ async function reserveBooks(items) {
   } catch (error) {
     await Promise.all(
       reserved.map(({ book, quantity }) =>
-        Book.updateOne({ _id: book._id }, { $inc: { stock: quantity } })
+        Book.updateOne(
+          { _id: book._id },
+          { $inc: { stock: quantity } }
+        )
       )
     );
 
@@ -120,18 +134,22 @@ async function reserveBooks(items) {
 async function restoreStock(order) {
   await Promise.all(
     order.items.map(({ book, quantity }) =>
-      Book.updateOne({ _id: book }, { $inc: { stock: quantity } })
+      Book.updateOne(
+        { _id: book },
+        { $inc: { stock: quantity } }
+      )
     )
   );
 }
 
-// Cash on delivery
+// CASH ON DELIVERY
 router.post("/", async (request, response, next) => {
   let reserved = [];
 
   try {
     const address = validateShipping(request.body.shipping);
     const result = await reserveBooks(request.body.items);
+
     reserved = result.reserved;
 
     const total = result.orderItems.reduce(
@@ -164,15 +182,19 @@ router.post("/", async (request, response, next) => {
     if (reserved.length) {
       await Promise.all(
         reserved.map(({ book, quantity }) =>
-          Book.updateOne({ _id: book._id }, { $inc: { stock: quantity } })
+          Book.updateOne(
+            { _id: book._id },
+            { $inc: { stock: quantity } }
+          )
         )
       );
     }
+
     next(error);
   }
 });
 
-// Create Razorpay order
+// CREATE RAZORPAY ORDER
 router.post("/razorpay/create", async (request, response, next) => {
   let reserved = [];
   let databaseOrder = null;
@@ -181,6 +203,7 @@ router.post("/razorpay/create", async (request, response, next) => {
     const { client, key_id } = getRazorpay();
     const address = validateShipping(request.body.shipping);
     const result = await reserveBooks(request.body.items);
+
     reserved = result.reserved;
 
     const total = result.orderItems.reduce(
@@ -191,7 +214,10 @@ router.post("/razorpay/create", async (request, response, next) => {
     const amount = Math.round(total * 100);
 
     if (!Number.isSafeInteger(amount) || amount < 100) {
-      throw Object.assign(new Error("Invalid payment amount."), { status: 400 });
+      throw Object.assign(
+        new Error("Invalid payment amount."),
+        { status: 400 }
+      );
     }
 
     databaseOrder = await Order.create({
@@ -229,7 +255,10 @@ router.post("/razorpay/create", async (request, response, next) => {
     if (reserved.length) {
       await Promise.all(
         reserved.map(({ book, quantity }) =>
-          Book.updateOne({ _id: book._id }, { $inc: { stock: quantity } })
+          Book.updateOne(
+            { _id: book._id },
+            { $inc: { stock: quantity } }
+          )
         )
       );
     }
@@ -238,7 +267,7 @@ router.post("/razorpay/create", async (request, response, next) => {
   }
 });
 
-// Verify Razorpay payment
+// VERIFY RAZORPAY PAYMENT
 router.post("/razorpay/verify", async (request, response, next) => {
   try {
     const {
@@ -248,8 +277,15 @@ router.post("/razorpay/verify", async (request, response, next) => {
       razorpay_signature,
     } = request.body;
 
-    if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return response.status(400).json({ message: "Payment verification details are incomplete." });
+    if (
+      !orderId ||
+      !razorpay_order_id ||
+      !razorpay_payment_id ||
+      !razorpay_signature
+    ) {
+      return response.status(400).json({
+        message: "Payment verification details are incomplete.",
+      });
     }
 
     const order = await Order.findOne({
@@ -259,19 +295,31 @@ router.post("/razorpay/verify", async (request, response, next) => {
     });
 
     if (!order) {
-      return response.status(404).json({ message: "Order not found." });
+      return response.status(404).json({
+        message: "Order not found.",
+      });
     }
 
     if (order.paymentStatus === "paid") {
       if (order.razorpayPaymentId === razorpay_payment_id) {
-        return response.json({ message: "Payment already verified.", order });
+        return response.json({
+          message: "Payment already verified.",
+          order,
+        });
       }
 
-      return response.status(409).json({ message: "This order has already been paid." });
+      return response.status(409).json({
+        message: "This order has already been paid.",
+      });
     }
 
-    if (order.paymentStatus !== "pending" || order.razorpayOrderId !== razorpay_order_id) {
-      return response.status(400).json({ message: "Invalid or expired payment order." });
+    if (
+      order.paymentStatus !== "pending" ||
+      order.razorpayOrderId !== razorpay_order_id
+    ) {
+      return response.status(400).json({
+        message: "Invalid or expired payment order.",
+      });
     }
 
     const { client, key_secret } = getRazorpay();
@@ -288,10 +336,14 @@ router.post("/razorpay/verify", async (request, response, next) => {
       received.length !== expected.length ||
       !crypto.timingSafeEqual(received, expected)
     ) {
-      return response.status(400).json({ message: "Payment signature verification failed." });
+      return response.status(400).json({
+        message: "Payment signature verification failed.",
+      });
     }
 
-    const payment = await client.payments.fetch(razorpay_payment_id);
+    const payment = await client.payments.fetch(
+      razorpay_payment_id
+    );
 
     if (
       payment.order_id !== razorpay_order_id ||
@@ -300,12 +352,14 @@ router.post("/razorpay/verify", async (request, response, next) => {
       payment.status !== "captured"
     ) {
       return response.status(409).json({
-        message: "Payment has not been captured yet. Please check your payment status.",
+        message:
+          "Payment has not been captured yet. Please check your payment status.",
       });
     }
 
     order.razorpayPaymentId = razorpay_payment_id;
     order.paymentStatus = "paid";
+
     await order.save();
 
     response.json({
@@ -317,9 +371,12 @@ router.post("/razorpay/verify", async (request, response, next) => {
   }
 });
 
+// CUSTOMER: GET OWN ORDERS
 router.get("/mine", async (request, response, next) => {
   try {
-    const orders = await Order.find({ user: request.user.id })
+    const orders = await Order.find({
+      user: request.user.id,
+    })
       .sort({ createdAt: -1 })
       .lean();
 
@@ -329,6 +386,7 @@ router.get("/mine", async (request, response, next) => {
   }
 });
 
+// CUSTOMER: CANCEL OWN ORDER
 router.patch("/:id/cancel", async (request, response, next) => {
   try {
     const order = await Order.findOne({
@@ -337,10 +395,15 @@ router.patch("/:id/cancel", async (request, response, next) => {
     });
 
     if (!order) {
-      return response.status(404).json({ message: "Order not found." });
+      return response.status(404).json({
+        message: "Order not found.",
+      });
     }
 
-    if (order.status !== "placed" || order.paymentStatus === "paid") {
+    if (
+      order.status !== "placed" ||
+      order.paymentStatus === "paid"
+    ) {
       return response.status(409).json({
         message: "This order can no longer be cancelled.",
       });
@@ -353,11 +416,31 @@ router.patch("/:id/cancel", async (request, response, next) => {
     await order.save();
     await restoreStock(order);
 
-    response.json({ message: "Order cancelled.", order });
+    response.json({
+      message: "Order cancelled.",
+      order,
+    });
   } catch (error) {
     next(error);
   }
 });
 
-export default router;
+// ADMIN: GET ALL ORDERS
+router.get(
+  "/admin/all",
+  requireAdmin,
+  async (_request, response, next) => {
+    try {
+      const orders = await Order.find()
+        .populate("user", "name email")
+        .sort({ createdAt: -1 })
+        .lean();
 
+      response.json({ orders });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+export default router;

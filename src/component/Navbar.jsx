@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
@@ -16,6 +15,14 @@ function Navbar({
     event.preventDefault();
     navigate("/");
     onSearch();
+  };
+
+  const handleAdminClick = () => {
+    if (user?.role === "admin") {
+      navigate("/admin/dashboard");
+    } else {
+      navigate("/login?mode=admin");
+    }
   };
 
   return (
@@ -37,16 +44,24 @@ function Navbar({
           placeholder="Search books or authors..."
           aria-label="Search books or authors"
         />
-        <button aria-label="Search" type="submit">⌕</button>
+        <button aria-label="Search" type="submit">
+          ⌕
+        </button>
       </form>
 
       <div className="account-links">
         {user ? (
           <>
             <span className="account-name" title={user.email}>
-              Hi, {user.name.split(" ")[0]}
+              Hi, {user.name?.split(" ")[0] || "User"}
             </span>
-            <Link to="/orders" className="login-link">Orders</Link>
+
+            {user.role !== "admin" && (
+              <Link to="/orders" className="login-link">
+                Orders
+              </Link>
+            )}
+
             <button
               type="button"
               className="logout-link"
@@ -57,29 +72,37 @@ function Navbar({
           </>
         ) : (
           <>
-            <Link to="/login" className="login-link">Log in</Link>
+            <Link to="/login" className="login-link">
+              Log in
+            </Link>
+
             <Link to="/login?mode=signup" className="register-link">
               Sign up
             </Link>
           </>
         )}
 
-        <Link
-          to={user?.role === "admin" ? "/admin" : "/login?mode=admin"}
+        <button
+          type="button"
           className="login-link"
+          onClick={handleAdminClick}
         >
-          Admin
-        </Link>
+          {user?.role === "admin" ? "Admin Dashboard" : "Admin Login"}
+        </button>
       </div>
 
       <div className="nav-actions">
         <Link to="/wishlist" className="icon-btn" aria-label="Wishlist">
           ♡
         </Link>
+
         <Link to="/cart" className="cart-btn">
           Cart{cartCount > 0 ? ` (${cartCount})` : ""}
         </Link>
-        <Link to="/cart" className="buy-btn">Buy Books</Link>
+
+        <Link to="/cart" className="buy-btn">
+          Buy Books
+        </Link>
       </div>
     </nav>
   );

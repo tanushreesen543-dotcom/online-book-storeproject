@@ -21,8 +21,6 @@ function validEmail(value) {
 }
 
 async function sendOtp(user, purpose) {
-
-
   const now = Date.now();
 
   if (
@@ -37,21 +35,38 @@ async function sendOtp(user, purpose) {
   }
 
   const code = String(randomInt(100000, 1000000));
-  const subject = purpose === "signup" ? "Verify your Magic Shelf account" : "Your Magic Shelf sign-in code";
-  const text = `Hello ${user.name},\n\nYour verification code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`;
+
+  const subject =
+    purpose === "signup"
+      ? "Verify your Magic Shelf account"
+      : "Your Magic Shelf Admin verification code";
+
+  const text = `Hello ${user.name},
+
+Your verification code is ${code}. It expires in 10 minutes.
+
+If you did not request it, you can ignore this email.`;
 
   if (process.env.EMAIL_PROVIDER === "gmail") {
     const gmailUser = process.env.GMAIL_USER?.trim();
     const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+
     if (!gmailUser || !gmailAppPassword) {
-      const error = new Error("Gmail email delivery is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the server environment.");
+      const error = new Error(
+        "Gmail email delivery is not configured."
+      );
       error.status = 503;
       throw error;
     }
+
     const transporter = nodemailer.createTransport({
       service: "gmail",
-      auth: { user: gmailUser, pass: gmailAppPassword },
+      auth: {
+        user: gmailUser,
+        pass: gmailAppPassword,
+      },
     });
+
     try {
       await transporter.sendMail({
         from: `The Magic Shelf <${gmailUser}>`,
@@ -60,25 +75,50 @@ async function sendOtp(user, purpose) {
         text,
       });
     } catch (cause) {
-      console.error("Gmail email delivery failed:", cause.code || cause.name);
-      const error = new Error("We could not send your verification email. Check the Gmail app password and try again.");
+      console.error(
+        "Gmail email delivery failed:",
+        cause.code || cause.name
+      );
+
+      const error = new Error(
+        "We could not send your verification email. Check the Gmail configuration and try again."
+      );
       error.status = 502;
       throw error;
     }
   } else {
     if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-      const error = new Error("Email delivery is not configured on the server.");
+      const error = new Error(
+        "Email delivery is not configured on the server."
+      );
       error.status = 503;
       throw error;
     }
+
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [user.email], subject, text }),
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM,
+        to: [user.email],
+        subject,
+        text,
+      }),
     });
+
     if (!response.ok) {
-      console.error("Resend email delivery failed:", response.status, await response.text());
-      const error = new Error("We could not send your verification email. Please try again shortly.");
+      console.error(
+        "Resend email delivery failed:",
+        response.status,
+        await response.text()
+      );
+
+      const error = new Error(
+        "We could not send your verification email. Please try again shortly."
+      );
       error.status = 502;
       throw error;
     }
@@ -94,6 +134,10 @@ async function sendOtp(user, purpose) {
 }
 
 function issueToken(user) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
   return jwt.sign(
     { email: user.email },
     process.env.JWT_SECRET,
@@ -109,11 +153,11 @@ function publicUser(user) {
     id: user.id,
     name: user.name,
     email: user.email,
-    role: user.role || "customer",
+    role: user.role || "user",
   };
 }
 
-// SIGNUP
+// USER SIGNUP
 router.post("/signup", async (request, response, next) => {
   try {
     const name =
@@ -161,13 +205,13 @@ router.post("/signup", async (request, response, next) => {
     user.name = name;
     user.passwordHash = await bcrypt.hash(password, 12);
 
-    // Public signup can never assign an admin role.
+    // Public signup can never create an admin account.
     user.role = "user";
 
     await user.save();
     await sendOtp(user, "signup");
 
-    response.status(200).json({
+    return response.status(200).json({
       message: `Verification code sent to ${email}.`,
       purpose: "signup",
     });
@@ -176,7 +220,7 @@ router.post("/signup", async (request, response, next) => {
   }
 });
 
-// LOGIN
+// NORMAL USER LOGIN - NO OTP
 router.post("/login", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
@@ -195,48 +239,99 @@ router.post("/login", async (request, response, next) => {
     }
 
     const user = await User.findOne({ email }).select(
-      "+passwordHash +otpHash"
+      "+passwordHash"
     );
 
     if (
-      !user?.isVerified ||
+      !user ||
+      !user.isVerified ||
+      user.role !== "user" ||
       !(await bcrypt.compare(password, user.passwordHash))
     ) {
       return response.status(401).json({
-        message:
-          "Email or password is incorrect, or the email is not verified.",
+        message: "Email or password is incorrect.",
       });
     }
 
-    await sendOtp(user, "login");
-
-    response.json({
-      message: `Sign-in code sent to ${email}.`,
-      purpose: "login",
+    return response.json({
+      token: issueToken(user),
+      user: publicUser(user),
+      message: "Login successful.",
     });
   } catch (error) {
     next(error);
   }
 });
 
-// RESEND OTP
+// ADMIN LOGIN - EMAIL + PASSWORD, THEN OTP
+router.post("/admin/login", async (request, response, next) => {
+  try {
+    const email = validEmail(request.body.email)
+      ? request.body.email.trim().toLowerCase()
+      : "";
+
+    const password =
+      typeof request.body.password === "string"
+        ? request.body.password
+        : "";
+
+    if (!email || !password) {
+      return response.status(400).json({
+        message: "Enter your admin email and password.",
+      });
+    }
+
+    const user = await User.findOne({ email }).select(
+      "+passwordHash +otpHash"
+    );
+
+    if (
+      !user ||
+      user.role !== "admin" ||
+      !user.isVerified ||
+      !(await bcrypt.compare(password, user.passwordHash))
+    ) {
+      return response.status(401).json({
+        message: "Admin email or password is incorrect.",
+      });
+    }
+
+    await sendOtp(user, "admin-login");
+
+    return response.json({
+      message: `Admin verification code sent to ${email}.`,
+      purpose: "admin-login",
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// RESEND OTP - SIGNUP OR ADMIN LOGIN
 router.post("/resend", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
       ? request.body.email.trim().toLowerCase()
       : "";
 
-    const purpose =
-      request.body.purpose === "login" ? "login" : "signup";
+    const purpose = request.body.purpose;
 
-    const user = email
-      ? await User.findOne({ email }).select("+otpHash")
-      : null;
+    if (
+      !email ||
+      !["signup", "admin-login"].includes(purpose)
+    ) {
+      return response.status(400).json({
+        message: "Invalid verification request.",
+      });
+    }
+
+    const user = await User.findOne({ email }).select("+otpHash");
 
     if (
       !user ||
       (purpose === "signup" && user.isVerified) ||
-      (purpose === "login" && !user.isVerified)
+      (purpose === "admin-login" &&
+        (!user.isVerified || user.role !== "admin"))
     ) {
       return response.status(400).json({
         message: "We could not find an account for this request.",
@@ -245,8 +340,8 @@ router.post("/resend", async (request, response, next) => {
 
     await sendOtp(user, purpose);
 
-    response.json({
-      message: `A new code was sent to ${email}.`,
+    return response.json({
+      message: `A new verification code was sent to ${email}.`,
       purpose,
     });
   } catch (error) {
@@ -254,7 +349,7 @@ router.post("/resend", async (request, response, next) => {
   }
 });
 
-// VERIFY OTP
+// VERIFY SIGNUP OR ADMIN OTP
 router.post("/verify", async (request, response, next) => {
   try {
     const email = validEmail(request.body.email)
@@ -266,10 +361,13 @@ router.post("/verify", async (request, response, next) => {
         ? request.body.code.trim()
         : "";
 
-    const purpose =
-      request.body.purpose === "login" ? "login" : "signup";
+    const purpose = request.body.purpose;
 
-    if (!email || !/^\d{6}$/.test(code)) {
+    if (
+      !email ||
+      !/^\d{6}$/.test(code) ||
+      !["signup", "admin-login"].includes(purpose)
+    ) {
       return response.status(400).json({
         message: "Enter a valid email and the 6-digit code.",
       });
@@ -284,6 +382,21 @@ router.post("/verify", async (request, response, next) => {
     ) {
       return response.status(400).json({
         message: "That code is invalid. Request a new one.",
+      });
+    }
+
+    if (
+      purpose === "admin-login" &&
+      (!user.isVerified || user.role !== "admin")
+    ) {
+      return response.status(403).json({
+        message: "Admin access required.",
+      });
+    }
+
+    if (purpose === "signup" && user.isVerified) {
+      return response.status(400).json({
+        message: "This account is already verified. Please sign in.",
       });
     }
 
@@ -308,7 +421,10 @@ router.post("/verify", async (request, response, next) => {
       });
     }
 
-    user.isVerified = true;
+    if (purpose === "signup") {
+      user.isVerified = true;
+    }
+
     user.otpHash = undefined;
     user.otpPurpose = undefined;
     user.otpExpiresAt = undefined;
@@ -317,10 +433,13 @@ router.post("/verify", async (request, response, next) => {
 
     await user.save();
 
-    response.json({
+    return response.json({
       token: issueToken(user),
       user: publicUser(user),
-      message: "Email verified successfully.",
+      message:
+        purpose === "signup"
+          ? "Email verified successfully."
+          : "Admin login successful.",
     });
   } catch (error) {
     next(error);
@@ -329,7 +448,7 @@ router.post("/verify", async (request, response, next) => {
 
 // CURRENT USER
 router.get("/me", authenticate, (request, response) => {
-  response.json({
+  return response.json({
     user: publicUser(request.user),
   });
 });

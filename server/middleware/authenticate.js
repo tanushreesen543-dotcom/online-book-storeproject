@@ -14,10 +14,23 @@ export async function authenticate(request, response, next) {
       });
     }
 
+    if (!process.env.JWT_SECRET) {
+      return response.status(500).json({
+        message: "Server authentication is not configured.",
+      });
+    }
+
     const payload = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (!payload.sub) {
+      return response.status(401).json({
+        message: "Invalid session. Please sign in again.",
+      });
+    }
+
     const user = await User.findById(payload.sub);
 
-    if (!user?.isVerified) {
+    if (!user || !user.isVerified) {
       return response.status(401).json({
         message: "Your session is no longer valid. Please sign in again.",
       });
@@ -34,7 +47,7 @@ export async function authenticate(request, response, next) {
 
 // Only admins can access protected admin routes
 export function adminOnly(request, response, next) {
-  if (request.user?.role !== "admin") {
+  if (!request.user || request.user.role !== "admin") {
     return response.status(403).json({
       message: "Access denied. Admin permission required.",
     });

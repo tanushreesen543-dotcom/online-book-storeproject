@@ -11,6 +11,7 @@ function Login() {
   const [isSignup, setIsSignup] = useState(
     searchParams.get("mode") === "signup" && !isAdminLogin
   );
+
   const [verificationPurpose, setVerificationPurpose] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
@@ -28,25 +29,53 @@ function Login() {
     setIsError(error);
   };
 
+  const saveLogin = (result) => {
+    localStorage.setItem("magic-shelf-token", result.token);
+
+    localStorage.setItem(
+      "magic-shelf-user",
+      JSON.stringify(result.user)
+    );
+
+    window.dispatchEvent(new Event("magic-shelf-auth-change"));
+  };
+
+  // USER OR ADMIN CREDENTIAL LOGIN
   const handleCredentials = async (event) => {
     event.preventDefault();
     setFeedback("");
     setIsSubmitting(true);
 
     try {
-      const result = await apiRequest(
-        `/auth/${isSignup ? "signup" : "login"}`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            ...(isSignup ? { name: name.trim() } : {}),
-            email: email.trim().toLowerCase(),
-            password,
-          }),
-        }
-      );
+      const endpoint = isSignup
+        ? "/auth/signup"
+        : isAdminLogin
+        ? "/auth/admin/login"
+        : "/auth/login";
 
+      const result = await apiRequest(endpoint, {
+        method: "POST",
+        body: JSON.stringify({
+          ...(isSignup ? { name: name.trim() } : {}),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+
+      // Normal user login completes immediately.
+      if (!isSignup && !isAdminLogin) {
+        if (result.user?.role !== "user") {
+          throw new Error("This account cannot access User Login.");
+        }
+
+        saveLogin(result);
+        navigate("/home");
+        return;
+      }
+
+      // Signup and admin login require OTP.
       setVerificationPurpose(result.purpose);
+      setCode("");
       setFeedback(result.message);
     } catch (error) {
       setFeedback(error.message, true);
@@ -55,6 +84,7 @@ function Login() {
     }
   };
 
+  // OTP VERIFICATION
   const handleVerification = async (event) => {
     event.preventDefault();
     setFeedback("");
@@ -70,15 +100,17 @@ function Login() {
         }),
       });
 
-      localStorage.setItem("magic-shelf-token", result.token);
-      localStorage.setItem(
-        "magic-shelf-user",
-        JSON.stringify(result.user)
+      if (isAdminLogin && result.user?.role !== "admin") {
+        throw new Error("Admin access required.");
+      }
+
+      saveLogin(result);
+
+      navigate(
+        verificationPurpose === "admin-login"
+          ? "/admin/dashboard"
+          : "/home"
       );
-
-      window.dispatchEvent(new Event("magic-shelf-auth-change"));
-
-      navigate(isAdminLogin ? "/admin" : "/home");
     } catch (error) {
       setFeedback(error.message, true);
     } finally {
@@ -86,6 +118,7 @@ function Login() {
     }
   };
 
+  // RESEND OTP
   const resendCode = async () => {
     setFeedback("");
     setIsSubmitting(true);
@@ -110,6 +143,13 @@ function Login() {
   const toggleMode = () => {
     setIsSignup((value) => !value);
     setFeedback("");
+    setPassword("");
+  };
+
+  const cancelVerification = () => {
+    setVerificationPurpose("");
+    setCode("");
+    setFeedback("");
   };
 
   return (
@@ -126,12 +166,16 @@ function Login() {
         </div>
 
         <h2 style={{ textAlign: "center", marginBottom: "10px" }}>
-          {isAdminLogin ? "Admin Login" : ""}
+          {isAdminLogin
+            ? "Admin Login"
+            : isSignup
+            ? "Create Account"
+            : "User Login"}
         </h2>
 
         <p className="welcome-text">
           {verificationPurpose
-            ? "Check your inbox for a verification code ✨"
+            ? "Check your inbox for your verification code ✨"
             : isAdminLogin
             ? "Welcome back, Administrator ✨"
             : isSignup
@@ -146,7 +190,12 @@ function Login() {
               It expires in 10 minutes.
             </p>
 
-            <label htmlFor="otp-code">Email verification code</label>
+            <label htmlFor="otp-code">
+              {verificationPurpose === "admin-login"
+                ? "Admin verification code"
+                : "Email verification code"}
+            </label>
+
             <input
               id="otp-code"
               type="text"
@@ -157,7 +206,9 @@ function Login() {
               placeholder="000000"
               value={code}
               onChange={(event) =>
-                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                setCode(
+                  event.target.value.replace(/\D/g, "").slice(0, 6)
+                )
               }
               required
             />
@@ -172,7 +223,11 @@ function Login() {
             )}
 
             <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Please wait…" : "Verify email and continue"}
+              {isSubmitting
+                ? "Please wait…"
+                : verificationPurpose === "admin-login"
+                ? "Verify OTP and Open Dashboard"
+                : "Verify email and continue"}
             </button>
 
             <button
@@ -187,11 +242,7 @@ function Login() {
             <button
               type="button"
               className="resend-code"
-              onClick={() => {
-                setVerificationPurpose("");
-                setCode("");
-                setFeedback("");
-              }}
+              onClick={cancelVerification}
               disabled={isSubmitting}
             >
               Use a different email
@@ -202,6 +253,7 @@ function Login() {
             {isSignup && (
               <>
                 <label htmlFor="name">Full Name</label>
+
                 <input
                   id="name"
                   type="text"
@@ -217,6 +269,7 @@ function Login() {
             )}
 
             <label htmlFor="email">Email Address</label>
+
             <input
               id="email"
               type="email"
@@ -228,13 +281,18 @@ function Login() {
             />
 
             <label htmlFor="password">Password</label>
+
             <div className="password-container">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={isSignup ? "new-password" : "current-password"}
+                autoComplete={
+                  isSignup ? "new-password" : "current-password"
+                }
                 placeholder={
-                  isSignup ? "At least 8 characters" : "Enter your password"
+                  isSignup
+                    ? "At least 8 characters"
+                    : "Enter your password"
                 }
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -247,7 +305,9 @@ function Login() {
                 type="button"
                 className="password-toggle"
                 onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={
+                  showPassword ? "Hide password" : "Show password"
+                }
                 aria-pressed={showPassword}
               >
                 {showPassword ? "Hide" : "Show"}
@@ -267,10 +327,10 @@ function Login() {
               {isSubmitting
                 ? "Please wait…"
                 : isAdminLogin
-                ? "Admin Login"
+                ? "Continue to Admin Verification"
                 : isSignup
                 ? "Create Account ✨"
-                : "Continue with email ✨"}
+                : "Login ✨"}
             </button>
           </form>
         )}
@@ -280,6 +340,7 @@ function Login() {
             {isSignup
               ? "Already have an account? "
               : "Don't have an account? "}
+
             <button type="button" onClick={toggleMode}>
               {isSignup ? "Log in" : "Sign Up"}
             </button>
